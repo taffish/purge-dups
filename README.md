@@ -1,0 +1,119 @@
+# purge-dups
+
+TAFFISH wrapper for [Purge_Dups](https://github.com/dfguan/purge_dups), a
+genome assembly curation toolkit for identifying haplotigs and contig overlaps
+from read-depth and self-alignment evidence.
+
+This package tracks upstream tag `v1.2.6` and publishes the TAFFISH command
+`taf-purge-dups`.
+
+## Usage
+
+Show the TAFFISH help:
+
+```bash
+taf-purge-dups --help
+```
+
+Run the default upstream command, `purge_dups`:
+
+```bash
+taf-purge-dups -- -h
+taf-purge-dups purge_dups -h
+taf-purge-dups purge_dups -2 -T cutoffs -c PB.base.cov asm.split.self.paf > dups.bed
+```
+
+Run other packaged upstream commands:
+
+```bash
+taf-purge-dups split_fa asm.fa > asm.split.fa
+taf-purge-dups pbcstat reads.paf
+taf-purge-dups calcuts PB.stat > cutoffs 2> calcuts.log
+taf-purge-dups get_seqs -e -p purged dups.bed asm.fa
+taf-purge-dups ngscstat -h
+taf-purge-dups pd_config.py --help
+```
+
+## Typical Manual Pipeline
+
+Purge_Dups expects PAF alignments and coverage files prepared by an aligner.
+This app intentionally keeps those tools explicit instead of hiding them inside
+the wrapper.
+
+```bash
+# 1. Align long reads to the assembly with minimap2.
+minimap2 -x map-pb asm.fa reads.fq.gz > reads.paf
+
+# 2. Compute depth statistics and cutoffs.
+taf-purge-dups pbcstat reads.paf
+taf-purge-dups calcuts PB.stat > cutoffs 2> calcuts.log
+
+# 3. Prepare a split assembly and self-alignment PAF.
+taf-purge-dups split_fa asm.fa > asm.split.fa
+minimap2 -x asm5 -DP asm.split.fa asm.split.fa > asm.split.self.paf
+
+# 4. Call duplicated intervals and write purged primary/haplotig FASTA files.
+taf-purge-dups purge_dups -2 -T cutoffs -c PB.base.cov asm.split.self.paf > dups.bed
+taf-purge-dups get_seqs -e -p purged dups.bed asm.fa
+```
+
+Expected files include `PB.stat`, `PB.base.cov`, `cutoffs`, `dups.bed`,
+`purged.purged.fa`, and `purged.hap.fa`.
+
+## Packaged Commands
+
+| Command | Purpose |
+| --- | --- |
+| `purge_dups` | detect haplotigs and contig overlaps from PAF plus optional coverage |
+| `split_fa` | split or coordinate-label FASTA records |
+| `pbcstat` | compute long-read coverage histogram and base coverage from PAF |
+| `calcuts` | infer or set coverage cutoffs from `PB.stat`-like histograms |
+| `get_seqs` | extract purged primary and haplotig FASTA records |
+| `ngscstat` | upstream experimental short-read BAM coverage helper |
+| `pd_config.py` | generate upstream JSON config files |
+
+## Boundaries
+
+Packaged:
+
+- Core Purge_Dups C executables built from upstream `v1.2.6`.
+- `pd_config.py`, which only needs Python 3 and standard library modules.
+- Upstream README, license, pipeline image, and script copies for reference.
+
+Not packaged:
+
+- `minimap2`, `bwa`, `samtools`, BUSCO, KMC, KAT, matplotlib, or the optional
+  `dfguan/runner` Python package.
+- A complete `run_purge_dups.py` farm/HPC execution environment.
+- Validation databases or project-specific assembly/read data.
+
+The upstream scripts `run_purge_dups.py`, `run_busco`, `run_busco2`,
+`run_kcm`, and `hist_plot.py` are preserved inside
+`/opt/purge-dups/share/scripts` for users who want to adapt them manually, but
+they are not put on the stable command path because they depend on
+site-specific HPC, plotting, validation, or external-tool setup.
+
+`ngscstat` is included because upstream builds it, but upstream documents the
+short-read workflow as not fully tested. Treat it as an advanced helper rather
+than the primary recommended path.
+
+## Version Note
+
+The package version and upstream tag are `1.2.6`. The `src/version.h` file in
+upstream tag `v1.2.6` still defines the runtime macro as `1.2.5`, so
+`purge_dups -h` prints `Version: 1.2.5`. The Dockerfile and smoke tests record
+this exact behavior so the mismatch is visible and reproducible.
+
+## Metadata
+
+- Upstream: <https://github.com/dfguan/purge_dups>
+- Release: <https://github.com/dfguan/purge_dups/releases/tag/v1.2.6>
+- Upstream license: MIT
+- TAFFISH app license: Apache-2.0
+- Image: `ghcr.io/taffish/purge-dups:1.2.6-r1`
+- Platforms: `linux/amd64`, `linux/arm64`
+
+## Citation
+
+Guan et al. 2020, Identifying and removing haplotypic duplication in primary
+genome assemblies.
