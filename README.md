@@ -1,11 +1,33 @@
-# purge-dups
+# Purge_Dups
 
-TAFFISH wrapper for [Purge_Dups](https://github.com/dfguan/purge_dups), a
-genome assembly curation toolkit for identifying haplotigs and contig overlaps
-from read-depth and self-alignment evidence.
+Purge_Dups identifies and removes redundant haplotigs and contig overlaps from de novo genome assemblies.
 
-This package tracks upstream tag `v1.2.6` and publishes the TAFFISH command
-`taf-purge-dups`.
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `purge-dups` · `1.2.6-r1` · [Upstream](https://github.com/dfguan/purge_dups) · [TAFFISH Hub](https://taffish.github.io/en/apps/purge-dups/1.2.6-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+```sh
+taf update
+taf install purge-dups 1.2.6-r1
+```
+
+## Quick Start
+
+Start with the assembly FASTA `asm.fa` and an unused `asm.split.fa` path.
+
+```sh
+taf-purge-dups-v1.2.6-r1 split_fa asm.fa > asm.split.fa
+```
+
+Inspect the split FASTA records in `asm.split.fa`.
 
 ## Usage
 
@@ -34,7 +56,7 @@ taf-purge-dups ngscstat -h
 taf-purge-dups pd_config.py --help
 ```
 
-## Typical Manual Pipeline
+### Typical Manual Pipeline
 
 Purge_Dups expects PAF alignments and coverage files prepared by an aligner.
 This app intentionally keeps those tools explicit instead of hiding them inside
@@ -60,7 +82,36 @@ taf-purge-dups get_seqs -e -p purged dups.bed asm.fa
 Expected files include `PB.stat`, `PB.base.cov`, `cutoffs`, `dups.bed`,
 `purged.purged.fa`, and `purged.hap.fa`.
 
-## Packaged Commands
+### TAFFISH help
+
+```sh
+taf-purge-dups-v1.2.6-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/purge-dups/1.2.6-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+Inputs include an assembly FASTA, PAF alignments and coverage data. Duplicate intervals are reported as BED-like text on standard output. The two sequence outputs share a prefix and end in `.purged.fa` and `.hap.fa`.
+
+## Technical Details
+
+Release: [v1.2.6-r1](https://github.com/taffish/purge-dups/tree/v1.2.6-r1) · [Package manifest](https://github.com/taffish/purge-dups/blob/a51ceb0ed6373e46c0e4054894611c96106f7cc7/taffish.toml) · Image: `ghcr.io/taffish/purge-dups:1.2.6-r1`
+
+<details>
+<summary>Package overview</summary>
+
+TAFFISH wrapper for [Purge_Dups](https://github.com/dfguan/purge_dups), a
+genome assembly curation toolkit for identifying haplotigs and contig overlaps
+from read-depth and self-alignment evidence.
+
+This package tracks upstream tag `v1.2.6` and publishes the TAFFISH command
+`taf-purge-dups`.
+
+</details>
+
+<details>
+<summary>Packaged Commands</summary>
 
 | Command | Purpose |
 | --- | --- |
@@ -72,7 +123,10 @@ Expected files include `PB.stat`, `PB.base.cov`, `cutoffs`, `dups.bed`,
 | `ngscstat` | upstream experimental short-read BAM coverage helper |
 | `pd_config.py` | generate upstream JSON config files |
 
-## Boundaries
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 Packaged:
 
@@ -97,14 +151,20 @@ site-specific HPC, plotting, validation, or external-tool setup.
 short-read workflow as not fully tested. Treat it as an advanced helper rather
 than the primary recommended path.
 
-## Version Note
+</details>
+
+<details>
+<summary>Version Note</summary>
 
 The package version and upstream tag are `1.2.6`. The `src/version.h` file in
 upstream tag `v1.2.6` still defines the runtime macro as `1.2.5`, so
 `purge_dups -h` prints `Version: 1.2.5`. The Dockerfile and smoke tests record
 this exact behavior so the mismatch is visible and reproducible.
 
-## Metadata
+</details>
+
+<details>
+<summary>Metadata</summary>
 
 - Upstream: <https://github.com/dfguan/purge_dups>
 - Release: <https://github.com/dfguan/purge_dups/releases/tag/v1.2.6>
@@ -113,7 +173,19 @@ this exact behavior so the mismatch is visible and reproducible.
 - Image: `ghcr.io/taffish/purge-dups:1.2.6-r1`
 - Platforms: `linux/amd64`, `linux/arm64`
 
-## Citation
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
+
+### Citation
 
 Guan et al. 2020, Identifying and removing haplotypic duplication in primary
 genome assemblies.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
