@@ -8,6 +8,16 @@ Purge_Dups identifies and removes redundant haplotigs and contig overlaps from d
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**Purge_Dups 1.2.6** retains the upstream `1.2.5` help banner. Select a program after the TAFFISH launcher.
+
+- **Assembly and sequence tools** include `purge_dups`, `split_fa` and `get_seqs`.
+- **Depth and cutoffs** use `pbcstat` and `calcuts`. The short-read helper `ngscstat` is experimental.
+- **Configuration** uses `pd_config.py` to generate JSON.
+
+The reference copies of `run_purge_dups.py`, `run_busco`, `run_busco2`, `run_kcm` and `hist_plot.py` require additional software or site configuration. The image excludes the optional runner, read aligners, SAMtools and Matplotlib.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
